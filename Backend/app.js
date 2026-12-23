@@ -87,6 +87,24 @@ app.use([
 
 const router = require("./src/routes");
 const otpRoutes = require("./src/routes/otpRoutes");
+
+// Several SPA pages share a path with an API route (/connections, /mentorship,
+// /messages, ...). A browser refresh or direct link on those pages must get the
+// React app, not the API's JSON. API calls (axios sends Accept: application/json)
+// are unaffected; files and uploads are never rewritten.
+const frontendIndexFile = path.join(__dirname, "public", "index.html");
+const isPageNavigation = (req) =>
+  req.method === "GET" &&
+  !path.extname(req.path) &&
+  !/^\/(uploads|health|internal|api-docs|auth\/csrf)(\/|$)/.test(req.path) &&
+  (req.get("Sec-Fetch-Mode") === "navigate" || req.accepts(["json", "html"]) === "html");
+app.use((req, res, next) => {
+  if (isPageNavigation(req) && require("node:fs").existsSync(frontendIndexFile)) {
+    return res.sendFile(frontendIndexFile);
+  }
+  return next();
+});
+
 app.use("/", router);
 app.use("/otp", otpRoutes);
 
