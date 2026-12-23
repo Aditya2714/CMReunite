@@ -6,7 +6,7 @@ const { transporter, isConfigured } = require("./emailTransport");
 
 const sendApprovalEmail = async (email, name) => {
   await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: email,
     subject: "CMRunite - Your Account Has Been Approved!",
     html: `
@@ -30,7 +30,7 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
 
 const sendRejectionEmail = async (email, name, reason, comments = "") => {
   await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: email,
     subject: "CMRunite - Registration Not Approved",
     text: `Hi ${name || "there"},\n\nYour alumni registration was not approved.\nReason: ${reason || "Contact the administrator for details."}${comments ? `\nAdmin comments: ${comments}` : ""}`,
@@ -51,7 +51,7 @@ const sendRejectionEmail = async (email, name, reason, comments = "") => {
 const sendAnnouncementEmail = async (email, name, announcement, attachmentUrl, attachmentType) => {
   let attachmentSection = "";
   const mailOptions = {
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: email,
     subject: `CMRunite - ${announcement.title}`,
     html: "",
@@ -108,7 +108,7 @@ const sendAnnouncementEmail = async (email, name, announcement, attachmentUrl, a
 const sendNotificationEmail = async (email, title, message, link = "") => {
   if (!isConfigured()) return false;
   await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: email,
     subject: `CMRunite - ${String(title).slice(0, 120)}`,
     text: `${message}${link ? `\n\nOpen CMRunite: ${(process.env.FRONTEND_URL || "http://localhost:5173")}${link}` : ""}`,
@@ -120,7 +120,7 @@ const sendPasswordResetEmail = async (email, name, token) => {
   if (!isConfigured()) return false;
   const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/reset-password?token=${encodeURIComponent(token)}`;
   await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: email,
     subject: "CMRunite - Reset your password",
     text: `Hi ${name || "there"},\n\nUse this link within 15 minutes to reset your CMRunite password:\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
@@ -139,7 +139,7 @@ const sendPlacementJobEmail = async (job) => {
     ["Posted at", new Date(job.createdAt).toISOString()], ["Description", details.description],
   ];
   const result = await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
     to: notification.recipient,
     replyTo: { name: details.alumniName, address: details.alumniEmail },
     messageId: `<placement-job-${job._id}@cmrunite.local>`,

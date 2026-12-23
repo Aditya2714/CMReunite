@@ -23,7 +23,7 @@ const sendOtp = async (req, res) => {
     await OTP.create({ email, otp, expiresAt });
 
     await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+      from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
       to: email,
       subject: "CMRunite - Email Verification OTP",
       html: `
