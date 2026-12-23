@@ -134,6 +134,12 @@ function Register() {
       return;
     }
 
+    if ((formData.password || "").length < 8) {
+      toast.error("Password must contain at least 8 characters.");
+      setLoading(false);
+      return;
+    }
+
     if (isAlumniRole && !formData.degree) {
       toast.error("Please select a degree.");
       setLoading(false);
@@ -168,7 +174,11 @@ function Register() {
       }
     } catch (error) {
       console.error("Error during registration:", error);
-      toast.error(error.response?.data?.message || "Registration failed. Please try again.");
+      const fieldErrors = error.response?.data?.errors;
+      const detail = Array.isArray(fieldErrors) && fieldErrors.length
+        ? fieldErrors.map((item) => item.message).join(" ")
+        : "";
+      toast.error(detail || error.response?.data?.message || "Registration failed. Please try again.");
     }
 
     setLoading(false);
@@ -361,10 +371,12 @@ function Register() {
                         name="password"
                         type="password"
                         required
+                        minLength={8}
                         onChange={handleChange}
-                        placeholder="Create a password"
+                        placeholder="At least 8 characters"
                         className={inputClass}
                       />
+                      <span className="mt-1 block text-xs text-slate-500">Minimum 8 characters.</span>
                     </label>
                     <label className="block md:col-span-2">
                       <span className="mb-2 block text-sm font-bold text-slate-600">
